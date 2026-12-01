@@ -49,17 +49,14 @@ git add src/serve.py tests/test_xxx.py
 git diff --cached --stat          # 扫一眼：有没有混进奇怪文件
 git commit -m "feat: <一句话说清做了什么>"
 
-# 5. 推 + 开 PR
+# 5. 用仓库配置的 Bot 认证推送
 git push -u origin HEAD
-gh pr create --title "feat: ..." --body-file /tmp/pr-body.md
+
+# 用环境提供的仓库 Bot 入口创建 PR，再跟进检查
 gh pr checks --watch              # 等 CI
 ```
 
-**建 PR 的身份**：PR 作者决定谁能 Approve —— 作者不能 Approve 自己建的 PR。
-Agent 建的 PR 应当用**独立于人工审批者**的身份，这样评审才成立。
-你的 Agent 环境如果提供了专用身份工具，就用它；没有的话用自己的账号建 PR
-也能工作，只是**你自己不能批这个 PR**，需要另一位有权限的人来批。
-详见 [AGENTS.md §2.1](../AGENTS.md)。
+Agent 使用环境提供的仓库指定 Bot 入口推送并创建 PR。独立批准要求见 [AGENTS.md §2.1](../AGENTS.md)。
 
 **不要 `git add -A`。** 这个仓库有 `vendor/`、`docs/font-migration/*.png`（几十 KB
 的对比图）、`rehearsal/legacy-baseline/`——`git add -A` 容易把临时产物扫进来。
@@ -173,9 +170,9 @@ commit 历史、作者邮箱、敏感文件 —— 属于全局 Agent 基础设�
 - [ ] API 契约（y8ysystems 兼容）
 - [ ] 无
 
-## 需要人工验收
-- [ ] 是（UI 改动，请看截图）
-- [ ] 否
+## 验收证据与待办
+- UI 改动附实际验证结果和截图。
+- 确需用户验收时，注明需要确认的体验或决定。
 
 ## 建议
 - [ ] 可以 merge
@@ -191,7 +188,6 @@ commit 历史、作者邮箱、敏感文件 —— 属于全局 Agent 基础设�
 
 ## 7. 三道门
 
-```
 ### CI Gate（改动测试 job 时要同步）
 
 仓库的 Ruleset 只配 4 个**稳定名称**的 required check：
@@ -211,7 +207,8 @@ bash scripts/check-ci-gates.sh     # 提交前自查
 
 ---
 
-开发完成 ──▶ PR ──▶ CI 全绿 ──▶ 【人工批准】──▶ merge 到 main
+```
+开发完成 ──▶ PR ──▶ 【CI 全绿 + 独立批准】──▶ merge 到 main
                                                       │
                                                       ▼
                                        【另行授权】生产部署

@@ -195,7 +195,7 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
 
-      - name: Create PR with Bot identity (human approval still required)
+      - name: Create Bot PR (independent GitHub approval required before merge)
         if: steps.creds.outputs.available == 'true'
         uses: peter-evans/create-pull-request@v6
         with:
@@ -222,8 +222,8 @@ jobs:
             echo "更新已在本 job 的工作区生成并通过 \`verify\`，但仓库未配置"
             echo "\`CN_HOLIDAY_APP_ID\` / \`CN_HOLIDAY_APP_PRIVATE_KEY\`，"
             echo "工作流不能用 Bot 身份建 PR（也不能用个人账号绕过）。"
-            echo "请配置这两个 repository variable / secret 后重跑，或人工用仓库既有的"
-            echo "Bot 身份基于分支 \`$BRANCH\` 创建 PR。补丁已作为 artifact 上传。"
+            echo "具备仓库设置权限的人员可完成配置后重跑。也可用仓库已授权的"
+            echo "Bot 身份根据本次运行的补丁 artifact 创建 PR，继续走 CI 和独立批准。"
           } >> "$GITHUB_STEP_SUMMARY"
           echo "::error::自动 PR 创建阻塞：缺少 GitHub App Bot 凭据；本次不自动合并、不部署生产。"
           exit 1
