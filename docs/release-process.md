@@ -8,7 +8,7 @@
 ## 0. 一句话
 
 ```
-分支 → PR → CI 全绿 → 人工批准 → merge 到 main
+分支 → PR → CI 全绿 + 独立批准 → merge 到 main
                                       │
                                       ▼
                  运维方在私有运维系统里按 commit SHA 部署
@@ -22,12 +22,11 @@
 
 | 门 | 谁管 | 通过标准 | 过了之后 |
 |---|---|---|---|
-| ① CI 全绿 | GitHub Actions | 所有 workflow `success` | PR 可以被审 |
-| ② 人工批准 merge | 仓库 owner | owner 明确同意 | `main` 前进 |
-| ③ 生产部署授权 | 生产 owner（Kara） | 明确指定要部署的 commit SHA | 生产跑上新版本 |
+| ① CI 全绿 | GitHub Actions | 当前 PR head 的四项 required CI 均通过 | 满足合并的 CI 条件 |
+| ② 独立批准 | 具备 GitHub 审核资格的独立审查者 | 最新 push 后获得一项有效批准 | 满足合并的审核条件 |
+| ③ 生产部署授权 | 生产授权方 | 明确授权部署已合并的指定 commit SHA | 运维方可按受控流程部署 |
 
-**任何一道没过，下一道就不许开始。**
-特别是 ③：它跟 ① ② 完全独立——CI 再绿、main 再新，没有明确部署授权也不许动生产。
+CI 和审核可并行推进，合并须满足 ① 和 ②。生产部署另须满足 ③。
 
 ---
 
@@ -46,7 +45,7 @@
 gh pr checks <N> --watch
 ```
 
-**CI 红了不要 merge。** 修完再推。自动修复循环见 `github-pr-workflow` skill。
+**CI 红了不要 merge。** 排查并修复，推送后重新核对当前 head 的检查和批准。
 
 ---
 
@@ -54,7 +53,7 @@ gh pr checks <N> --watch
 
 - 用 **Squash merge**（保持 `main` 历史线性）。
 - PR 标题用 Conventional Commits 前缀（`feat:` `fix:` `docs:` `test:` `ci:`）。
-- **未经 owner 批准不要自行 merge。** Agent 的默认动作是「开 PR 并停下」。
+- 按 [开发契约](../AGENTS.md) §6 核对精确 head 的 CI、独立批准及分支保护。满足后，由有权限且已获授权的执行方通过正常 PR 入口合并。
 
 ---
 
@@ -136,8 +135,8 @@ git log --oneline -1 origin/main
 | 状态 | 含义 |
 |---|---|
 | 开发完成 | 代码写完、测试过了 |
-| PR 已开 | 等审 |
-| CI 全绿 | 可以被 merge |
+| PR 已开 | 跟进 CI 和独立审核 |
+| CI 全绿 | 满足 CI 条件，仍须核对独立批准和分支保护 |
 | 已 merge | `main` 前进，**仍可能没上线** |
 | 已部署 | 生产跑的是那个 commit SHA |
 | 已验证 | 部署后验证清单全过 |
