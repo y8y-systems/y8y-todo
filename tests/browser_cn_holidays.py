@@ -79,11 +79,15 @@ def main():
         check("2026-02-11 建国記念の日仍在",
               "建国記念の日" in texts(page, "2026-02-11", ".cal-holiday"))
 
-        # ── 未公布年份回退到节日本身，且没有「班」 ──
+        # ── 已公布年份使用完整安排，未公布年份回退到节日本身 ──
         goto_month(page, 2027, 1)
-        check("2027（尚无完整安排）仍显示元旦",
-              "元旦" in texts(page, "2027-01-01", ".cal-holiday"))
-        check("2027 没有凭空出现调休上班日",
+        check("2027 显示元旦", "元旦" in texts(page, "2027-01-01", ".cal-holiday"))
+        check("2027 显示已公布调休上班日",
+              "班" in texts(page, "2027-01-31", ".cal-workday"))
+        goto_month(page, 2028, 1)
+        check("2028（尚无完整安排）仍显示元旦",
+              "元旦" in texts(page, "2028-01-01", ".cal-holiday"))
+        check("2028 没有凭空出现调休上班日",
               page.locator("#calendarGrid .cal-workday").count() == 0)
 
         # ── 用户可见性：本机覆盖关掉中国节假日后，日本祝日仍保留 ──

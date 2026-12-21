@@ -1,7 +1,7 @@
 """中国节假日更新器的数据/解析/写入回归测试。
 
 全部使用离线 fixture 与临时目录；不访问公网、不调用生产 Todo API、
-不写真实任务数据。2027 的模拟数据只存在于 tests/fixtures/ 与临时目录。
+不写真实任务数据。测试副本移除真实仓库中的 2027 安排，模拟更新过程仍只使用 tests/fixtures/。
 """
 import datetime as dt
 import importlib.util
@@ -50,6 +50,13 @@ def repo(tmp_path, monkeypatch):
     data_path = tmp_path / "holidays" / "cn-holidays.json"
     index_path = tmp_path / "src" / "index.html"
     shutil.copy(ROOT / "holidays" / "cn-holidays.json", data_path)
+    # The production data now contains the published 2027 schedule. Updater
+    # tests start from the pre-publication state so each test can exercise the
+    # discovery, validation and apply paths deterministically.
+    isolated_data = json.loads(data_path.read_text(encoding="utf-8"))
+    isolated_data["sources"].pop("2027", None)
+    isolated_data["schedules"].pop("2027", None)
+    data_path.write_text(json.dumps(isolated_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     shutil.copy(ROOT / "src" / "index.html", index_path)
     monkeypatch.setattr(u, "DATA_PATH", data_path)
     monkeypatch.setattr(u, "INDEX_PATH", index_path)
@@ -341,10 +348,10 @@ def test_real_official_notice_reproduces_existing_data(year):
     assert candidate["schedule"] == data["schedules"][str(year)]
 
 
-def test_2027_simulation_is_fixture_only_and_not_in_real_data():
+def test_2027_fixture_is_marked_synthetic_even_after_real_schedule_is_added():
     data = u.load_data()
     assert "2027" in data["festivals"]
-    assert "2027" not in data["schedules"], "模拟数据不得写入真实节假日数据"
+    assert "2027" in data["schedules"]
     assert "TEST FIXTURE ONLY" in fixture("notice-2027.html").decode("utf-8")
 
 

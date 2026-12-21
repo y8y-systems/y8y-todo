@@ -91,12 +91,12 @@ def test_workday_badge_and_no_weekend_color():
     assert "if (isSaturday && !isCnWorkday) cellEl.classList.add('cal-saturday-cell');" in TEXT
 
 
-def test_year_without_schedule_falls_back_to_festivals_only():
+def test_published_2027_schedule_and_unpublished_2028_fallback():
     h27, w27 = expand(2027)
     assert h27["2027-01-01"] == "元旦"
     assert h27["2027-02-06"] == "春节"
-    assert len(h27) == 7
-    assert w27 == set(), "未公布年份不能凭空推算调休上班日"
+    assert "2027-01-31" in w27
+    assert "2027-10-09" in w27
     h28, w28 = expand(2028)
     assert set(h28) == {"2028-01-01", "2028-05-01", "2028-10-01"}
     assert w28 == set()
